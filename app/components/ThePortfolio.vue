@@ -88,18 +88,17 @@ onMounted(() => {
 
 	if (!stage.value) return
 
-	const videos = Array.from(stage.value.querySelectorAll('video'))
-
+	// 每支各自觀察，只播畫面內的；提前 200px 開播避免閃黑
 	observer = new IntersectionObserver(
-		([entry]) => {
-			for (const video of videos) {
-				if (entry?.isIntersecting) video.play().catch(() => {})
-				else video.pause()
+		(entries) => {
+			for (const { target, isIntersecting } of entries) {
+				if (isIntersecting) target.play().catch(() => {})
+				else target.pause()
 			}
 		},
-		{ threshold: 0 },
+		{ rootMargin: '200px 0px' },
 	)
-	observer.observe(stage.value)
+	stage.value.querySelectorAll('video').forEach((v) => observer.observe(v))
 })
 
 onBeforeUnmount(() => {
